@@ -1,12 +1,29 @@
-# Báo cáo tuần 2/4 – Cài đặt tính năng cốt lõi
+<div align="center">
 
-* **Nhóm:** 24110049 – Nguyễn Tài Phước (Trưởng nhóm); 24110304 – Đặng Nhật Phúc
+**TRƯỜNG ĐH CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH**  
+**KHOA CÔNG NGHỆ THÔNG TIN**
 
+# BÁO CÁO TUẦN 2
+
+</div>
+
+* **Môn học:** Điện toán đám mây
+* **Tên đề tài:** Asynchronous Order-Processing Queue with SQS, DLQ and Lambda
 * **GVHD:** Huỳnh Xuân Phụng
-
-* **Repo:** `[link repo]`, nhánh `Week2`
-
 * **Môi trường triển khai:** AWS Learner Lab, Region `us-east-1`, sử dụng `LabRole`
+
+### Danh sách sinh viên thực hiện
+
+| MSSV | Họ và tên |
+| :--- | :--- |
+| 24110049 | Nguyễn Tài Phước |
+| 24110304 | Đặng Nhật Phúc |
+
+* **Repo GitHub:** https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing (nhánh `Week-2`)
+* **Commit tuần 2:**
+  * `fc1e44e`: week2: report (17/12/2026)
+  * `[cập nhật mã commit mới nhất sau khi bổ sung ảnh và hoàn thiện báo cáo]`
+* **Bằng chứng:** `Week2_Report/`
 
 ## 1. Mục tiêu tuần 2
 
@@ -25,7 +42,7 @@ Triển khai và kiểm thử từng thành phần cốt lõi của hệ thống
 | Thành viên | Vai trò | Công việc chính trong Tuần 2 | 
 | ----- | ----- | ----- | 
 | **24110049** – Nguyễn Tài Phước | Trưởng nhóm | Triển khai hạ tầng AWS (`orders-core`), chạy các kịch bản kiểm thử trên CloudShell, gỡ lỗi và chụp ảnh bằng chứng | 
-| **24110304** – Đặng Nhật Phúc | `[Điền vai trò, VD: Thành viên – Kiểm thử & Tài liệu]` | `[Điền công việc thực tế, VD: Đọc hiểu mã nguồn/template, chạy unit test cục bộ, đối chiếu ảnh bằng chứng và viết báo cáo tuần 2]` | 
+| **24110304** – Đặng Nhật Phúc | Thành viên | Đọc hiểu mã nguồn/template, đối chiếu ảnh bằng chứng và viết báo cáo tuần 2 | 
 
 ## 3. Kiến trúc triển khai
 
@@ -92,36 +109,17 @@ Stack `orders-core` được đóng gói bằng SAM/CloudFormation (`template-co
 
    * *Cách giải quyết:* Cài đặt trực tiếp bằng lệnh `pip install -r requirements-dev.txt` (không dùng `--user`).
 
-## 7. Worklog (Phụ lục A – Giờ làm việc thực tế)
+## 7/ Nhật ký công việc (Worklog) tuần 2
 
-### 24110049 – Nguyễn Tài Phước
+| Sinh viên (MSSV) | Vai trò | Công việc thực hiện | Số giờ |
+| :--- | :--- | :--- | :---: |
+| 24110049<br>Nguyễn Tài Phước | Trưởng nhóm | Triển khai stack `orders-core` trên AWS (SQS Standard/FIFO + DLQ, DynamoDB, Lambda, HTTP API) (09/12)<br>Chạy kiểm thử từng thành phần (`pytest`, API, idempotency, retry, 14 đơn sai định dạng, smoke test) (09/12, 16/12)<br>Gỡ lỗi cấu hình FIFO, trigger `Disabled` và chụp ảnh bằng chứng trên CloudShell/Console (16/12) | `8` |
+| 24110304<br>Đặng Nhật Phúc | Thành viên | Đọc hiểu mã nguồn Producer/Processor Lambda và template `template-core.yaml` (16/12)<br>Chạy bộ unit test cục bộ bằng `pytest` và `moto` (16/12)<br>Đối chiếu 15 ảnh bằng chứng, rà soát kết quả kiểm thử và viết báo cáo tuần 2 (17/12) | `8` |
 
-| Ngày | Công việc thực hiện | Số giờ | Dịch vụ AWS | Bằng chứng | Vấn đề và cách giải quyết | 
-| ----- | ----- | ----- | ----- | ----- | ----- | 
-| `09/12` | `[Điền công việc ngày 09/12]` | `[Giờ thật]` | `CloudFormation, SQS, Lambda, DynamoDB, API Gateway` | `Screenshot 2026-12-09 ...` | `[Điền vấn đề nếu có]` | 
-| `16/12` | `[Điền công việc ngày 16/12]` | `[Giờ thật]` | `CloudShell, SQS, Lambda, DynamoDB, CloudWatch` | `Screenshot 2026-12-16 ...` | `[Điền vấn đề nếu có]` | 
+## 8/ Kế hoạch tuần 3 (19/12/2026 – 25/12/2026)
 
-### 24110304 – Đặng Nhật Phúc
-
-| Ngày | Công việc thực hiện | Số giờ | Dịch vụ AWS | Bằng chứng | Vấn đề và cách giải quyết | 
-| ----- | ----- | ----- | ----- | ----- | ----- | 
-| `[dd/mm]` | `[Điền công việc thực tế: đọc code/template, chạy pytest cục bộ...]` | `[Giờ thật]` | `[Không / Local moto]` | `[Bằng chứng nếu có]` | `[Không / Vấn đề gặp phải]` | 
-| `[dd/mm]` | `[Điền công việc thực tế: đối chiếu ảnh bằng chứng, viết báo cáo tuần 2]` | `[Giờ thật]` | `[Không]` | `reports/week2_report.md` | `[Không / Vấn đề gặp phải]` | 
-
-## 8. Khai báo sử dụng AI (Phụ lục B)
-
-* **Công cụ AI đã sử dụng:** `[Điền tên công cụ, VD: Claude (Anthropic), Gemini (Google)]`
-
-* **Phần có AI hỗ trợ:** `[Điền cụ thể, VD: Hỗ trợ sinh mã nguồn Lambda, template CloudFormation/SAM, script kiểm thử demo, hướng dẫn thao tác và rà soát/định dạng báo cáo Markdown]`
-
-* **Phần nhóm tự thực hiện:** `[Điền cụ thể, VD: Triển khai thực tế trên AWS Learner Lab, chạy kiểm thử và gỡ lỗi các sự cố phát sinh, chụp ảnh bằng chứng, kiểm tra đối chiếu số liệu]`
-
-* **Cam kết:** Cả hai thành viên đã đọc hiểu toàn bộ mã nguồn, cấu hình và có thể giải thích chi tiết trong buổi vấn đáp.
-
-## 9. Kế hoạch tuần 3
-
-* Thiết lập hệ thống giám sát và cảnh báo tự động bằng **CloudWatch Alarms** (`DLQ > 0`, `ApproximateAgeOfOldestMessage`, `Lambda Errors`) kết nối với **SNS** kèm giải thích cơ sở chọn ngưỡng.
-
-* Hoàn thiện bảo mật và gộp toàn bộ hạ tầng thành một template **CloudFormation/SAM** có tham số hóa.
-
-* Thiết lập pipeline **CI/CD (CodePipeline / CodeBuild)** trong phạm vi quyền `LabRole` để tự động triển khai và chạy kiểm thử produce/consume.
+| Sinh viên (MSSV) | Công việc dự kiến |
+| :--- | :--- |
+| 24110049<br>Nguyễn Tài Phước | Thiết lập CloudWatch Alarms (`DLQ > 0`, `ApproximateAgeOfOldestMessage`, `Lambda Errors`) kết nối với SNS và kiểm thử kích hoạt cảnh báo<br>Thiết lập pipeline CI/CD (CodePipeline / CodeBuild) trong phạm vi quyền `LabRole` |
+| 24110304<br>Đặng Nhật Phúc | Viết giải thích cơ sở lựa chọn ngưỡng cho từng CloudWatch Alarm<br>Hoàn thiện bảo mật và gộp toàn bộ hạ tầng thành một template CloudFormation/SAM tham số hóa |
+| Cả hai | Tích hợp và chạy kiểm thử tự động produce/consume qua pipeline CI/CD<br>Chuẩn bị kịch bản kiểm thử tải (≥ 500 đơn / 10 phút) và commit mã nguồn, bằng chứng tuần 3 lên GitHub |
