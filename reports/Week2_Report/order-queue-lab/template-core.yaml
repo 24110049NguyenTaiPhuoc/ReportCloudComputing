@@ -1,0 +1,271 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'Week 2 core pipeline - API, SQS Standard and FIFO, Lambda, DynamoDB, DLQs'
+
+Parameters:
+  ProjectTag:
+    Type: String
+    Default: order-queue-lab
+  OwnerTag:
+    Type: String
+    Default: '24110049'
+    Description: Student ID of the owner (tag Owner)
+  StdBatchSize:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    MaxValue: 10000
+    Description: Standard queue batch size (values >10 need BatchingWindowSeconds >= 1)
+  FifoBatchSize:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    MaxValue: 10
+  BatchingWindowSeconds:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    MaxValue: 300
+    Description: Batching window of the STANDARD queue only (FIFO event source mappings do not support a batching window in on-demand mode)
+  StdMaxConcurrency:
+    Type: Number
+    Default: 4
+    MinValue: 2
+    MaxValue: 8
+    Description: Max concurrent processor Lambdas for the Standard queue
+  FifoMaxConcurrency:
+    Type: Number
+    Default: 4
+    MinValue: 2
+    MaxValue: 8
+    Description: Max concurrent processor Lambdas for the FIFO queue. Keep Std + Fifo + ~2 (producer) <= 10 (Learner Lab limit)
+  MaxReceiveCount:
+    Type: Number
+    Default: 3
+    MinValue: 1
+    MaxValue: 20
+  VisibilityTimeoutSeconds:
+    Type: Number
+    Default: 60
+    MinValue: 15
+    MaxValue: 900
+    Description: Must be >= processor timeout (AWS recommends 6x)
+  ProcessorTimeoutSeconds:
+    Type: Number
+    Default: 10
+  ProcessorMemoryMb:
+    Type: Number
+    Default: 256
+  AllowSimulation:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Lab only - enables the _simulate field used by demo scripts
+  LogRetentionDays:
+    Type: Number
+    Default: 7
+
+
+Resources:
+  # ---------------- Queues ----------------
+  StandardDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ${AWS::StackName}-standard-dlq
+      MessageRetentionPeriod: 1209600
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  StandardQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ${AWS::StackName}-standard
+      VisibilityTimeout: !Ref VisibilityTimeoutSeconds
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt StandardDLQ.Arn
+        maxReceiveCount: !Ref MaxReceiveCount
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  FifoDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ${AWS::StackName}-fifo-dlq.fifo
+      FifoQueue: true
+      MessageRetentionPeriod: 1209600
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  FifoQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ${AWS::StackName}-fifo.fifo
+      FifoQueue: true
+      VisibilityTimeout: !Ref VisibilityTimeoutSeconds
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FifoDLQ.Arn
+        maxReceiveCount: !Ref MaxReceiveCount
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  # ---------------- Table ----------------
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-orders
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  # ---------------- Log groups (short retention = cheaper) ----------------
+  ProducerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-producer
+      RetentionInDays: !Ref LogRetentionDays
+  StandardProcessorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-processor-standard
+      RetentionInDays: !Ref LogRetentionDays
+  FifoProcessorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-processor-fifo
+      RetentionInDays: !Ref LogRetentionDays
+
+  # ---------------- Lambdas (always the pre-existing LabRole) ----------------
+  ProducerFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ProducerLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-producer
+      CodeUri: src/producer/
+      Handler: app.handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 10
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Environment:
+        Variables:
+          STANDARD_QUEUE_URL: !Ref StandardQueue
+          FIFO_QUEUE_URL: !Ref FifoQueue
+      Events:
+        PostOrder:
+          Type: HttpApi
+          Properties:
+            Path: /orders
+            Method: POST
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+
+  StandardProcessor:
+    Type: AWS::Serverless::Function
+    DependsOn: StandardProcessorLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-processor-standard
+      CodeUri: src/processor/
+      Handler: app.handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: !Ref ProcessorMemoryMb
+      Timeout: !Ref ProcessorTimeoutSeconds
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref OrdersTable
+          QUEUE_KIND: standard
+          ALLOW_SIMULATION: !Ref AllowSimulation
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+
+  FifoProcessor:
+    Type: AWS::Serverless::Function
+    DependsOn: FifoProcessorLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-processor-fifo
+      CodeUri: src/processor/
+      Handler: app.handler
+      Runtime: python3.12
+      Architectures: [arm64]
+      MemorySize: !Ref ProcessorMemoryMb
+      Timeout: !Ref ProcessorTimeoutSeconds
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref OrdersTable
+          QUEUE_KIND: fifo
+          ALLOW_SIMULATION: !Ref AllowSimulation
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+
+  # Reserved concurrency is not usable with a 10-execution account limit,
+  # so concurrency is capped on the event source mapping instead.
+  StandardMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt StandardQueue.Arn
+      FunctionName: !Ref StandardProcessor
+      BatchSize: !Ref StdBatchSize
+      MaximumBatchingWindowInSeconds: !Ref BatchingWindowSeconds
+      FunctionResponseTypes: [ReportBatchItemFailures]
+      ScalingConfig:
+        MaximumConcurrency: !Ref StdMaxConcurrency
+
+  FifoMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt FifoQueue.Arn
+      FunctionName: !Ref FifoProcessor
+      BatchSize: !Ref FifoBatchSize
+      FunctionResponseTypes: [ReportBatchItemFailures]
+      ScalingConfig:
+        MaximumConcurrency: !Ref FifoMaxConcurrency
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/orders
+  StandardQueueUrl:
+    Value: !Ref StandardQueue
+  StandardDlqUrl:
+    Value: !Ref StandardDLQ
+  FifoQueueUrl:
+    Value: !Ref FifoQueue
+  FifoDlqUrl:
+    Value: !Ref FifoDLQ
+  TableName:
+    Value: !Ref OrdersTable
+  StandardProcessorName:
+    Value: !Ref StandardProcessor
+  FifoProcessorName:
+    Value: !Ref FifoProcessor
+  ProducerName:
+    Value: !Ref ProducerFunction
