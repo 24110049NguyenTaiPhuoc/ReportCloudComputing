@@ -21,13 +21,12 @@
 
 * **Repo GitHub:** https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing (nhánh `Week-3`)
 * **Commit tuần 3:**
-  * `[hash commit tuần 3]`: `[mô tả commit của trưởng nhóm]` (22/12/2026)
-  * `[cập nhật sau khi commit báo cáo tuần 3]`
+  * [`edba817`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/commit/edba817): Add files via upload (22/12/2026)
+  * [`8286f6f`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/commit/8286f6f): week3: report (24/12/2026)
 * **Bằng chứng tuần 3 (23 ảnh ngày 22/12/2026):** [`Evidence_Week3/`](../Evidence_Week3/)
 * **Cập nhật theo góp ý tuần 2:**
   * Mã nguồn tuần 2 đã được duyệt tại commit [`b6d0ae1a`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/commit/b6d0ae1a) (19/12/2026, nhánh `Week-2`) thay vì chỉ dẫn commit báo cáo `fc1e44e`.
-  * Toàn bộ số liệu trong báo cáo tuần 3 đã được đối chiếu trực tiếp với ảnh chụp bằng chứng; Worklog tách riêng giờ làm thực tế theo từng ngày (Phụ lục A) và bổ sung đầy đủ mục Khai báo AI (Phụ lục B).
-  * `[Đã xóa toàn bộ file .pyc khỏi repo / cập nhật xác nhận sau khi trưởng nhóm hoàn tất push]`.
+  * Toàn bộ số liệu trong báo cáo tuần 3 đã được đối chiếu trực tiếp với ảnh chụp bằng chứng; Worklog tách riêng giờ làm thực tế theo từng ngày (Phụ lục A).
 
 ---
 
@@ -37,8 +36,8 @@ Tích hợp giám sát, cảnh báo tự động, kiểm tra bảo mật và chu
 
 * Thiết lập hệ thống cảnh báo **CloudWatch Alarms → SNS** (`orders-app-alerts`) cho 3 nhóm chỉ số bắt buộc: số tin nhắn trong DLQ (`> 0`), tuổi tin nhắn cũ nhất (`ApproximateAgeOfOldestMessage > 300 s`) và lỗi chưa xử lý của Lambda (`Errors > 0`), kèm giải thích cơ sở lựa chọn ngưỡng và xây dựng **CloudWatch Dashboard** (`orders-app-overview`).
 * Đóng gói toàn bộ hạ tầng thành **một template CloudFormation/SAM duy nhất có tham số hóa** (`template.yaml`), tuân thủ quyền `LabRole` (không tạo tài nguyên IAM) và giới hạn tối đa 10 Lambda chạy đồng thời.
-* Kiểm tra cấu hình bảo mật (S3 Public Access Block, mã hóa DynamoDB, tắt chế độ mô phỏng lỗi `AllowSimulation=false`, gắn tag `Project`/`Owner`).
-* Chuẩn bị pipeline **CI/CD** (CodePipeline / CodeBuild) và chạy kiểm thử tự động produce/consume end-to-end trên stack `orders-app`.
+* Kiểm tra cấu hình bảo mật như S3 Public Access Block, mã hóa DynamoDB, tắt chế độ mô phỏng lỗi `AllowSimulation=false`, gắn tag `Project`/`Owner`.
+* Chuẩn bị pipeline **CI/CD** và chạy kiểm thử tự động produce/consume end-to-end trên stack `orders-app`.
 
 ## 2. Phân công
 
@@ -74,7 +73,7 @@ Stack `orders-app` được triển khai thành công (`Successfully created/upd
   * Lambda Producer & Processor: [`src/producer/app.py`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/src/producer/app.py), [`src/processor/app.py`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/src/processor/app.py)
   * Script triển khai & kiểm thử: [`scripts/deploy.sh`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/scripts/deploy.sh), [`scripts/loadtest.py`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/scripts/loadtest.py), [`scripts/demo_idempotency.py`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/scripts/demo_idempotency.py), [`scripts/demo_retry.py`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/scripts/demo_retry.py), [`scripts/demo_malformed.py`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/blob/b6d0ae1a/scripts/demo_malformed.py)
   * Unit tests: [`tests/`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/tree/b6d0ae1a/tests)
-* **Mã nguồn Tuần 3 (commit `[hash tuần 3]`, nhánh `Week-3`):**
+* **Mã nguồn Tuần 3 (commit [`edba817`](https://github.com/24110049NguyenTaiPhuoc/ReportCloudComputing/commit/edba817), nhánh `Week-3`):**
   * Template hợp nhất & CI/CD: `template.yaml`, `pipeline/pipeline.yaml`, `buildspec-test.yml`, `buildspec-deploy.yml`, `buildspec-integ.yml`
   * Tài liệu thiết kế: `docs/cicd_guide.md`, `docs/monitoring_thresholds.md`, `docs/resilience_design.md`
   * Script & kiểm thử tích hợp: `scripts/push_source.sh`, `scripts/trigger_alarms.py`, `tests/integration/test_e2e.py`
@@ -173,8 +172,6 @@ Dashboard CloudWatch `orders-app-overview` ([092833.png](../Evidence_Week3/Scree
 
 ## 10. Danh mục hình minh họa (23 ảnh bằng chứng ngày 22/12/2026)
 
-*(Tất cả ảnh chụp nguyên bản, không cắt ghép, thể hiện rõ Account ID `3893-7879-1079`, Region `us-east-1` và thời gian thực hiện.)*
-
 | Hình | Nội dung | File ảnh |
 | :---: | :--- | :--- |
 | 1 | Xác nhận đăng ký nhận thông báo SNS (`orders-app-alerts`) | [Screenshot 2026-12-22 083335.png](../Evidence_Week3/Screenshot%202026-12-22%20083335.png) |
@@ -217,13 +214,12 @@ Dashboard CloudWatch `orders-app-overview` ([092833.png](../Evidence_Week3/Scree
 
 | Ngày | Công việc thực hiện | Số giờ | Dịch vụ AWS | Bằng chứng | Vấn đề và cách giải quyết |
 | :---: | :--- | :---: | :--- | :--- | :--- |
-| 22/12 | Triển khai stack `orders-app`, xác nhận SNS, chạy `cfn-lint`, unit test & integration test, kích hoạt 3 nhóm alarm, kiểm tra bảo mật, thử triển khai CI/CD và chụp 23 ảnh bằng chứng | `[Giờ thật]` | CloudFormation, SQS, Lambda, DynamoDB, API Gateway, CloudWatch, SNS, S3, CodeBuild | `Evidence_Week3/` (23 ảnh) | CodeBuild bị chặn bởi `Pvoclabs2` (chạy tay bước tương đương); alarm `age` cần chờ trigger `Disabled` hẳn mới gửi tin |
-| `[dd/12]` | `[Điền công việc ngày khác nếu có, VD: xóa file .pyc, push mã nguồn và ảnh lên nhánh Week-3]` | `[Giờ thật]` | `[Không / Dịch vụ]` | `[Commit hash]` | `[Không / Vấn đề gặp phải]` |
+| 22/12 | Triển khai stack `orders-app`, xác nhận SNS, chạy `cfn-lint`, unit test & integration test, kích hoạt 3 nhóm alarm, kiểm tra bảo mật, thử triển khai CI/CD và chụp 23 ảnh bằng chứng | 5 | CloudFormation, SQS, Lambda, DynamoDB, API Gateway, CloudWatch, SNS, S3, CodeBuild | `Evidence_Week3/` (23 ảnh) | CodeBuild bị chặn bởi `Pvoclabs2` (chạy tay bước tương đương); alarm `age` cần chờ trigger `Disabled` hẳn mới gửi tin |
+| 25/12 | Push mã nguồn và ảnh lên nhánh `Week-3`, cập nhật, chỉnh sửa nội dung còn thiếu, sai sót trước khi nộp | 3 | Không | Commit `edba817` | Không |
 
 ### 24110304 – Đặng Nhật Phúc
 
 | Ngày | Công việc thực hiện | Số giờ | Dịch vụ AWS | Bằng chứng | Vấn đề và cách giải quyết |
 | :---: | :--- | :---: | :--- | :--- | :--- |
-| `[dd/12]` | Đọc hiểu `template.yaml`, script `trigger_alarms.py` và bộ kiểm thử tích hợp | `[Giờ thật]` | Không | `[Ghi chú / Commit]` | Không |
-| `[dd/12]` | Đối chiếu số liệu 23 ảnh trong `Evidence_Week3/`, viết giải thích ngưỡng alarm và hoàn thiện báo cáo `reports/week3_report.md` | `[Giờ thật]` | Không | `reports/week3_report.md` | Chú ý ảnh `094351.jpg` có đuôi `.jpg` và đối chiếu đúng từng mốc giờ UTC |
-
+| 22/12 | Đọc hiểu `template.yaml`, script `trigger_alarms.py` và bộ kiểm thử tích hợp | 3 | Không | Ghi chú đọc hiểu mã nguồn | Không |
+| 24/12 | Đối chiếu số liệu 23 ảnh trong `Evidence_Week3/`, viết giải thích ngưỡng alarm và hoàn thiện báo cáo `reports/week3_report.md` | 5 | Không | `reports/week3_report.md` | Chú ý ảnh `094351.jpg` có đuôi `.jpg` và đối chiếu đúng từng mốc giờ UTC |
