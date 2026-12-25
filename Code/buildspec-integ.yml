@@ -1,0 +1,14 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install -q boto3 pytest
+  build:
+    commands:
+      - python -m pytest tests/integration -q -x --junitxml=build/integ-report.xml
+reports:
+  integ:
+    files: [build/integ-report.xml]
+    file-format: JUNITXML

@@ -1,0 +1,19 @@
+version: 0.2
+# Env vars come from the CodeBuild project (pipeline.yaml): STACK_NAME, ARTIFACT_BUCKET, PROJECT, OWNER
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+  build:
+    commands:
+      - mkdir -p build
+      - aws cloudformation package --template-file template.yaml --s3-bucket "$ARTIFACT_BUCKET" --s3-prefix "$STACK_NAME" --output-template-file build/packaged.yaml
+      # CI stack uses a SHORT visibility timeout (30s) so the DLQ test finishes in ~2 min, and low concurrency (2+2)
+      # so it can never starve the load-test stack of the 10-execution limit.
+      - >
+        aws cloudformation deploy --template-file build/packaged.yaml --stack-name "$STACK_NAME"
+        --capabilities CAPABILITY_IAM CAPABILITY_AUTO_EXPAND --no-fail-on-empty-changeset
+        --parameter-overrides ProjectTag="$PROJECT" OwnerTag="$OWNER" VisibilityTimeoutSeconds=30
+        StdMaxConcurrency=2 FifoMaxConcurrency=2 AllowSimulation=true
+        --tags Project="$PROJECT" Owner="$OWNER"
+      - aws cloudformation describe-stacks --stack-name "$STACK_NAME" --query 'Stacks[0].StackStatus'

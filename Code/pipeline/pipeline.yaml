@@ -1,0 +1,181 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'CI/CD - S3 source -> CodeBuild test -> CodeBuild deploy (CloudFormation/SAM) -> CodeBuild integration tests. LabRole only.'
+Parameters:
+  ProjectTag:
+    Type: String
+    Default: order-queue-lab
+  OwnerTag:
+    Type: String
+    Default: '24110049'
+  TargetStackName:
+    Type: String
+    Default: orders-ci
+  ArtifactBucketName:
+    Type: String
+    Description: Output ArtifactBucketName of the orders-foundation stack (used by "aws cloudformation package")
+Resources:
+  SourceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${ProjectTag}-source-${AWS::AccountId}-${AWS::Region}
+      VersioningConfiguration:
+        Status: Enabled
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  PipelineArtifactBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${ProjectTag}-pipeline-${AWS::AccountId}-${AWS::Region}
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-14d
+            Status: Enabled
+            ExpirationInDays: 14
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  TestProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub ${ProjectTag}-test
+      ServiceRole: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Artifacts:
+        Type: CODEPIPELINE
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: buildspec-test.yml
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:7.0
+        EnvironmentVariables:
+          - Name: STACK_NAME
+            Value: !Ref TargetStackName
+          - Name: ARTIFACT_BUCKET
+            Value: !Ref ArtifactBucketName
+          - Name: PROJECT
+            Value: !Ref ProjectTag
+          - Name: OWNER
+            Value: !Ref OwnerTag
+      TimeoutInMinutes: 10
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  DeployProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub ${ProjectTag}-deploy
+      ServiceRole: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Artifacts:
+        Type: CODEPIPELINE
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: buildspec-deploy.yml
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:7.0
+        EnvironmentVariables:
+          - Name: STACK_NAME
+            Value: !Ref TargetStackName
+          - Name: ARTIFACT_BUCKET
+            Value: !Ref ArtifactBucketName
+          - Name: PROJECT
+            Value: !Ref ProjectTag
+          - Name: OWNER
+            Value: !Ref OwnerTag
+      TimeoutInMinutes: 20
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  IntegProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub ${ProjectTag}-integ
+      ServiceRole: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Artifacts:
+        Type: CODEPIPELINE
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: buildspec-integ.yml
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:7.0
+        EnvironmentVariables:
+          - Name: STACK_NAME
+            Value: !Ref TargetStackName
+          - Name: ARTIFACT_BUCKET
+            Value: !Ref ArtifactBucketName
+          - Name: PROJECT
+            Value: !Ref ProjectTag
+          - Name: OWNER
+            Value: !Ref OwnerTag
+      TimeoutInMinutes: 20
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  Pipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      Name: !Sub ${ProjectTag}-pipeline
+      RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      ArtifactStore:
+        Type: S3
+        Location: !Ref PipelineArtifactBucket
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: S3Source
+              ActionTypeId: {Category: Source, Owner: AWS, Provider: S3, Version: '1'}
+              Configuration:
+                S3Bucket: !Ref SourceBucket
+                S3ObjectKey: source.zip
+                PollForSourceChanges: true
+              OutputArtifacts:
+                - Name: SourceOutput
+        - Name: Test
+          Actions:
+            - Name: UnitTestsAndLint
+              ActionTypeId: {Category: Build, Owner: AWS, Provider: CodeBuild, Version: '1'}
+              Configuration:
+                ProjectName: !Ref TestProject
+              InputArtifacts:
+                - Name: SourceOutput
+        - Name: Deploy
+          Actions:
+            - Name: DeployStack
+              ActionTypeId: {Category: Build, Owner: AWS, Provider: CodeBuild, Version: '1'}
+              Configuration:
+                ProjectName: !Ref DeployProject
+              InputArtifacts:
+                - Name: SourceOutput
+        - Name: IntegrationTest
+          Actions:
+            - Name: ProduceConsumeTests
+              ActionTypeId: {Category: Build, Owner: AWS, Provider: CodeBuild, Version: '1'}
+              Configuration:
+                ProjectName: !Ref IntegProject
+              InputArtifacts:
+                - Name: SourceOutput
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+Outputs:
+  SourceBucketName:
+    Value: !Ref SourceBucket
+  PipelineName:
+    Value: !Ref Pipeline

@@ -1,0 +1,13 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - pip install -q -r requirements-dev.txt
+  build:
+    commands:
+      - echo "== unit tests"
+      - python -m pytest tests/unit -q
+      - echo "== template lint"
+      - cfn-lint template.yaml
