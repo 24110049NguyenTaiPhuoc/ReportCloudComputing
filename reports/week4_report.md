@@ -219,7 +219,7 @@ Nhóm gửi dồn **300 đơn trong 30 giây** (tốc độ gửi khoảng **10,
 | Ngày | Công việc thực hiện | Số giờ | Dịch vụ AWS | Bằng chứng | Vấn đề và cách giải quyết |
 | :---: | :--- | :---: | :--- | :--- | :--- |
 | 30/12 | Chạy load test chính (`std-main`, `fifo-main`), thí nghiệm cửa sổ gom (`std-w0`) và tải dồn dập (`burstA`, `burstB`, `burstB2`), chụp 24 ảnh bằng chứng và push lên nhánh `Week-4` | 5 | CloudFormation, API Gateway, Lambda, SQS, DynamoDB, CloudWatch, SNS | `Evidence/` (24 ảnh), commit `1503f9d` | Trigger FIFO bị `Disabled` sau khi khởi động lại Lab (bật lại bằng CLI); mất biến `ARTIFACT_BUCKET` ở phiên CloudShell mới |
-| [DD/MM] | [Bổ sung các ngày còn lại: push mã nguồn, dọn dẹp cleanup.py, quay video demo...] | 3 | [dịch vụ] | [bằng chứng] | [vấn đề nếu có] |
+| 01/01 | [Bổ sung các ngày còn lại: push mã nguồn, dọn dẹp cleanup.py, quay video demo...] | 3 | CloudFormation, API Gateway, Lambda, SQS, DynamoDB, CloudWatch, SNS | [Google Drive](https://drive.google.com/file/d/1DZGRlu3Rpn3OSZxZ-aChrtEOr-zTZDpt/view?usp=sharing) | Không |
 
 ### 24110304 – Đặng Nhật Phúc
 
