@@ -1,0 +1,19 @@
+nohup: ignoring input
+run-id=burstB api=https://zl5r1v5eq6.execute-api.us-east-1.amazonaws.com/orders?queue=standard orders=300 over 30s (1 every 0.10s)
+{
+  "runId": "burstB",
+  "queue": "standard",
+  "orders": 300,
+  "accepted": 300,
+  "failed": 0,
+  "startTs": 1798600726994,
+  "endTs": 1798600756942,
+  "elapsedSec": 29.9,
+  "sendRatePerSec": 10.017,
+  "apiLatencyMs": {
+    "p50": 41.3,
+    "p95": 61.5
+  },
+  "malformedInjected": 0
+}
+next: python scripts/analyze.py --stack orders-app --run-id burstB --queue standard  (wait ~5 min for CloudWatch)

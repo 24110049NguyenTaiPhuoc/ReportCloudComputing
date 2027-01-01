@@ -1,0 +1,16 @@
+{
+  "runId": "standard-1230-014831",
+  "queue": "standard",
+  "orders": 20,
+  "accepted": 20,
+  "failed": 0,
+  "startTs": 1798595311326,
+  "endTs": 1798595330383,
+  "elapsedSec": 19.1,
+  "sendRatePerSec": 1.049,
+  "apiLatencyMs": {
+    "p50": 48.6,
+    "p95": 77.0
+  },
+  "malformedInjected": 0
+}

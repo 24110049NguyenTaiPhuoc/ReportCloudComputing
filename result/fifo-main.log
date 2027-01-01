@@ -1,0 +1,20 @@
+nohup: ignoring input
+run-id=fifo-main api=https://zl5r1v5eq6.execute-api.us-east-1.amazonaws.com/orders?queue=fifo orders=500 over 600s (1 every 1.20s)
+injected 14 malformed messages
+{
+  "runId": "fifo-main",
+  "queue": "fifo",
+  "orders": 500,
+  "accepted": 500,
+  "failed": 0,
+  "startTs": 1798597358154,
+  "endTs": 1798597957011,
+  "elapsedSec": 598.9,
+  "sendRatePerSec": 0.835,
+  "apiLatencyMs": {
+    "p50": 43.3,
+    "p95": 59.5
+  },
+  "malformedInjected": 14
+}
+next: python scripts/analyze.py --stack orders-app --run-id fifo-main --queue fifo  (wait ~5 min for CloudWatch)

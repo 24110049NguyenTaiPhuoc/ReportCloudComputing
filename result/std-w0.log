@@ -1,0 +1,19 @@
+nohup: ignoring input
+run-id=std-w0 api=https://zl5r1v5eq6.execute-api.us-east-1.amazonaws.com/orders?queue=standard orders=300 over 300s (1 every 1.00s)
+{
+  "runId": "std-w0",
+  "queue": "standard",
+  "orders": 300,
+  "accepted": 300,
+  "failed": 0,
+  "startTs": 1798598792595,
+  "endTs": 1798599091643,
+  "elapsedSec": 299.0,
+  "sendRatePerSec": 1.003,
+  "apiLatencyMs": {
+    "p50": 43.5,
+    "p95": 61.7
+  },
+  "malformedInjected": 0
+}
+next: python scripts/analyze.py --stack orders-app --run-id std-w0 --queue standard  (wait ~5 min for CloudWatch)

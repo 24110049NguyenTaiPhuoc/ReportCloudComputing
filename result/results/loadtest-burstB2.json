@@ -1,0 +1,16 @@
+{
+  "runId": "burstB2",
+  "queue": "standard",
+  "orders": 300,
+  "accepted": 300,
+  "failed": 0,
+  "startTs": 1798601289273,
+  "endTs": 1798601319206,
+  "elapsedSec": 29.9,
+  "sendRatePerSec": 10.023,
+  "apiLatencyMs": {
+    "p50": 33.1,
+    "p95": 70.9
+  },
+  "malformedInjected": 0
+}

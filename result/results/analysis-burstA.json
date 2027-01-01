@@ -1,0 +1,63 @@
+{
+  "runId": "burstA",
+  "queue": "standard",
+  "processedOrders": 300,
+  "loadtest": {
+    "runId": "burstA",
+    "queue": "standard",
+    "orders": 300,
+    "accepted": 300,
+    "failed": 0,
+    "startTs": 1798599675464,
+    "endTs": 1798599705397,
+    "elapsedSec": 29.9,
+    "sendRatePerSec": 10.022,
+    "apiLatencyMs": {
+      "p50": 45.7,
+      "p95": 65.0
+    },
+    "malformedInjected": 0
+  },
+  "throughputOrdersPerSec_overall": 10.342,
+  "processingWindowSec": 29.0,
+  "latencyMs": {
+    "p50": 13,
+    "p95": 83,
+    "p99": 353,
+    "max": 398,
+    "avg": 26.3
+  },
+  "redeliveredOrders": 0,
+  "dlqVisibleNow": 0,
+  "lambda": {
+    "invocations": 300.0,
+    "avgBatchSize": 1.0,
+    "errors": 0.0,
+    "throttles": 0.0,
+    "maxConcurrent": 2.0,
+    "avgDurationMs": 18.2
+  },
+  "sqs": {
+    "sent": 300.0,
+    "received": 300.0,
+    "deleted": 300.0,
+    "emptyReceives": 47.0
+  },
+  "costEstimateUsd": {
+    "sqsRequests": 677.0,
+    "sqsUsd": 0.000271,
+    "lambdaUsd": 7.8e-05,
+    "dynamodbUsd": 0.000187,
+    "apiGatewayUsd": 0.0003,
+    "totalUsd": 0.000837
+  },
+  "priceAssumptions": {
+    "sqs_standard_per_million": 0.4,
+    "sqs_fifo_per_million": 0.5,
+    "lambda_req_per_million": 0.2,
+    "lambda_gb_s_arm": 1.33334e-05,
+    "ddb_write_per_million": 0.625,
+    "ddb_read_per_million": 0.125,
+    "apigw_http_per_million": 1.0
+  }
+}

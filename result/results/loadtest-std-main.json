@@ -1,0 +1,16 @@
+{
+  "runId": "std-main",
+  "queue": "standard",
+  "orders": 500,
+  "accepted": 500,
+  "failed": 0,
+  "startTs": 1798595585401,
+  "endTs": 1798596184253,
+  "elapsedSec": 598.9,
+  "sendRatePerSec": 0.835,
+  "apiLatencyMs": {
+    "p50": 38.9,
+    "p95": 78.3
+  },
+  "malformedInjected": 14
+}

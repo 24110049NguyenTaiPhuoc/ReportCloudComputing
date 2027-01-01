@@ -1,0 +1,16 @@
+{
+  "runId": "fifo-1230-014912",
+  "queue": "fifo",
+  "orders": 20,
+  "accepted": 20,
+  "failed": 0,
+  "startTs": 1798595352695,
+  "endTs": 1798595371783,
+  "elapsedSec": 19.1,
+  "sendRatePerSec": 1.048,
+  "apiLatencyMs": {
+    "p50": 47.5,
+    "p95": 77.1
+  },
+  "malformedInjected": 0
+}

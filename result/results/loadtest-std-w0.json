@@ -1,0 +1,16 @@
+{
+  "runId": "std-w0",
+  "queue": "standard",
+  "orders": 300,
+  "accepted": 300,
+  "failed": 0,
+  "startTs": 1798598792595,
+  "endTs": 1798599091643,
+  "elapsedSec": 299.0,
+  "sendRatePerSec": 1.003,
+  "apiLatencyMs": {
+    "p50": 43.5,
+    "p95": 61.7
+  },
+  "malformedInjected": 0
+}
